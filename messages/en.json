@@ -88,6 +88,8 @@
     "title": "Tour Dates {years}",
     "dateCount": "{count, plural, one {# DATE} other {# DATES}}",
     "noUpcomingShows": "No shows announced right now.",
+    "showPast": "Show past shows ({count})",
+    "hidePast": "Hide past shows",
     "metaDescription": "Every confirmed Tears of God live date — venue, city, date and ticket link for each show. Hardcore/Metalcore from Castrop-Rauxel."
   },
   "Media": {

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-/** Encoded from the "Break the Walls" video — see public/hero/README.txt. */
+/** Encoded from the "Submit" video (full-band wide shots, 178–214 s) — see public/hero/README.txt. */
 const HERO_WIDE = "/hero/video-hero-wide.mp4";
 const HERO_SQUARE = "/hero/video-hero-square.mp4";
 

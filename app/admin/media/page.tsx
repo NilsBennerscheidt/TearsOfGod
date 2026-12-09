@@ -2,12 +2,8 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { fetchJson } from "@/lib/admin/fetch-json";
+import type { MediaFile } from "@/lib/schemas/media";
 import type { MediaPhoto, MediaVideo } from "@/types/content";
-
-interface MediaFile {
-  photos: MediaPhoto[];
-  videos: MediaVideo[];
-}
 
 function invalidReasons(media: MediaFile): string[] {
   const reasons: string[] = [];
@@ -80,10 +76,14 @@ export default function MediaAdminPage() {
       <PhotosSection
         photos={media.photos}
         onChange={(updater) => setMedia((m) => (m ? { ...m, photos: updater(m.photos) } : m))}
+        visible={media.showPhotos}
+        onVisibleChange={(showPhotos) => setMedia((m) => (m ? { ...m, showPhotos } : m))}
       />
       <VideosSection
         videos={media.videos}
         onChange={(updater) => setMedia((m) => (m ? { ...m, videos: updater(m.videos) } : m))}
+        visible={media.showVideos}
+        onVisibleChange={(showVideos) => setMedia((m) => (m ? { ...m, showVideos } : m))}
       />
 
       <div className="flex flex-col gap-2 border-t border-ash pt-4">
@@ -120,12 +120,34 @@ function uniqueId(src: string): string {
   return `${base}-${suffix}`;
 }
 
+/** Checkbox for the public-page visibility of a whole section or a single item. */
+function VisibilityToggle({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  label: string;
+}) {
+  return (
+    <label className="flex cursor-pointer items-center gap-1.5 font-mono text-xs uppercase text-steel-text">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      {label}
+    </label>
+  );
+}
+
 function PhotosSection({
   photos,
   onChange,
+  visible,
+  onVisibleChange,
 }: {
   photos: MediaPhoto[];
   onChange: (updater: (photos: MediaPhoto[]) => MediaPhoto[]) => void;
+  visible: boolean;
+  onVisibleChange: (visible: boolean) => void;
 }) {
   const inputId = useId();
   const [uploading, setUploading] = useState(false);
@@ -188,7 +210,10 @@ function PhotosSection({
   return (
     <section>
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="font-display text-lg text-gold uppercase">Photos ({photos.length})</h2>
+        <div className="flex items-center gap-4">
+          <h2 className="font-display text-lg text-gold uppercase">Photos ({photos.length})</h2>
+          <VisibilityToggle checked={visible} onChange={onVisibleChange} label="Show section on site" />
+        </div>
         <label htmlFor={inputId} className="border-gold text-gold hover:text-gold-hi cursor-pointer border px-3 py-1 font-mono text-xs uppercase">
           {uploading ? "Uploading…" : "Upload"}
           <input
@@ -207,7 +232,7 @@ function PhotosSection({
 
       <ul className="flex flex-col gap-3">
         {photos.map((photo, index) => (
-          <li key={photo.id} className="flex gap-3 border border-ash p-3">
+          <li key={photo.id} className={`flex gap-3 border border-ash p-3 ${photo.hidden ? "opacity-50" : ""}`}>
             {/* eslint-disable-next-line @next/next/no-img-element -- admin-only thumbnail; a fixed-size arbitrary local file preview doesn't need next/image's optimizer */}
             <img src={photo.src} alt="" className="h-20 w-20 shrink-0 object-cover" />
             <div className="flex flex-1 flex-col gap-2">
@@ -225,9 +250,16 @@ function PhotosSection({
                 onChange={(e) => update(index, { credit: e.target.value || undefined })}
                 className="border border-ash bg-transparent px-2 py-1 text-sm"
               />
-              <p className="text-meta text-steel-text">
-                {photo.width}×{photo.height} · {photo.src}
-              </p>
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-meta text-steel-text">
+                  {photo.width}×{photo.height} · {photo.src}
+                </p>
+                <VisibilityToggle
+                  checked={!photo.hidden}
+                  onChange={(shown) => update(index, { hidden: shown ? undefined : true })}
+                  label="Visible"
+                />
+              </div>
             </div>
             <div className="flex flex-col gap-1">
               <button type="button" onClick={() => move(index, -1)} className="border border-ash px-2 text-xs">
@@ -250,9 +282,13 @@ function PhotosSection({
 function VideosSection({
   videos,
   onChange,
+  visible,
+  onVisibleChange,
 }: {
   videos: MediaVideo[];
   onChange: (updater: (videos: MediaVideo[]) => MediaVideo[]) => void;
+  visible: boolean;
+  onVisibleChange: (visible: boolean) => void;
 }) {
   const inputId = useId();
   const [uploading, setUploading] = useState(false);
@@ -295,7 +331,10 @@ function VideosSection({
   return (
     <section>
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="font-display text-lg text-gold uppercase">Videos ({videos.length})</h2>
+        <div className="flex items-center gap-4">
+          <h2 className="font-display text-lg text-gold uppercase">Videos ({videos.length})</h2>
+          <VisibilityToggle checked={visible} onChange={onVisibleChange} label="Show section on site" />
+        </div>
         <label htmlFor={inputId} className="border-gold text-gold hover:text-gold-hi cursor-pointer border px-3 py-1 font-mono text-xs uppercase">
           {uploading ? "Uploading…" : "Upload"}
           <input
@@ -314,7 +353,7 @@ function VideosSection({
 
       <ul className="flex flex-col gap-3">
         {videos.map((video, index) => (
-          <li key={video.id} className="flex flex-col gap-2 border border-ash p-3">
+          <li key={video.id} className={`flex flex-col gap-2 border border-ash p-3 ${video.hidden ? "opacity-50" : ""}`}>
             <input
               type="text"
               value={video.title}
@@ -343,10 +382,17 @@ function VideosSection({
                 className="w-24 border border-ash bg-transparent px-2 py-1 text-sm"
               />
               <p className="text-meta text-steel-text self-center">{video.src}</p>
+              <div className="ml-auto self-center">
+                <VisibilityToggle
+                  checked={!video.hidden}
+                  onChange={(shown) => update(index, { hidden: shown ? undefined : true })}
+                  label="Visible"
+                />
+              </div>
               <button
                 type="button"
                 onClick={() => remove(index)}
-                className="border-blood-text text-blood-text ml-auto border px-2 text-xs"
+                className="border-blood-text text-blood-text border px-2 text-xs"
               >
                 Remove
               </button>

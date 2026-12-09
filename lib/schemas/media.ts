@@ -20,6 +20,8 @@ export const mediaPhotoSchema = z.object({
   width: z.number().int().positive(),
   height: z.number().int().positive(),
   credit: z.string().min(1).optional(),
+  /** Kept in the library but not rendered on the public /media page. */
+  hidden: z.boolean().optional(),
 });
 
 export const mediaVideoSchema = z.object({
@@ -31,12 +33,18 @@ export const mediaVideoSchema = z.object({
   poster: z.string().regex(/^\/media\/videos\//, "poster must be under /media/videos/"),
   width: z.number().int().positive(),
   height: z.number().int().positive(),
+  /** Kept in the library but not rendered on the public /media page. */
+  hidden: z.boolean().optional(),
 });
 
 export const mediaFileSchema = z.object({
   photos: z.array(mediaPhotoSchema).default([]),
   videos: z.array(mediaVideoSchema).default([]),
+  /** Section-level switches for the public /media page; default on so older files keep rendering both. */
+  showPhotos: z.boolean().default(true),
+  showVideos: z.boolean().default(true),
 });
 
 export type MediaPhoto = z.infer<typeof mediaPhotoSchema>;
 export type MediaVideo = z.infer<typeof mediaVideoSchema>;
+export type MediaFile = z.infer<typeof mediaFileSchema>;

@@ -8,6 +8,12 @@ import type { Show } from "@/types/content";
 interface ShowTableProps {
   shows: Show[];
   locale: string;
+  /**
+   * "past" drops the ticket column: a ticket link for a show that's
+   * already happened is a dead end, and its stale "few left"/"sold out"
+   * badge would read as live information.
+   */
+  variant?: "upcoming" | "past";
 }
 
 /**
@@ -21,7 +27,8 @@ interface ShowTableProps {
  * layout without duplicating the markup, which would otherwise put the
  * same content in the DOM twice.
  */
-export async function ShowTable({ shows, locale }: ShowTableProps) {
+export async function ShowTable({ shows, locale, variant = "upcoming" }: ShowTableProps) {
+  const past = variant === "past";
   const t = await getTranslations("Shows");
 
   if (shows.length === 0) {
@@ -47,14 +54,21 @@ export async function ShowTable({ shows, locale }: ShowTableProps) {
             <th role="columnheader" scope="col" className="py-3 pr-3 text-left">
               {t("venue")}
             </th>
-            <th role="columnheader" scope="col" className="py-3 text-right">
-              {t("tickets")}
-            </th>
+            {!past && (
+              <th role="columnheader" scope="col" className="py-3 text-right">
+                {t("tickets")}
+              </th>
+            )}
           </tr>
         </thead>
         <tbody role="rowgroup" className="max-sm:block">
           {shows.map((show) => (
-            <ShowRow key={show.slug} show={show} locale={locale} statusLabel={t(`status.${show.status}`)} />
+            <ShowRow
+              key={show.slug}
+              show={show}
+              locale={locale}
+              statusLabel={past ? null : t(`status.${show.status}`)}
+            />
           ))}
         </tbody>
       </table>
@@ -62,7 +76,7 @@ export async function ShowTable({ shows, locale }: ShowTableProps) {
   );
 }
 
-function ShowRow({ show, locale, statusLabel }: { show: Show; locale: string; statusLabel: string }) {
+function ShowRow({ show, locale, statusLabel }: { show: Show; locale: string; statusLabel: string | null }) {
   const date = new Date(show.date);
   const note = show.noteHtml[parseLocale(locale)];
   const dateFmt = new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit", year: "2-digit" }).format(date);
@@ -106,9 +120,11 @@ function ShowRow({ show, locale, statusLabel }: { show: Show; locale: string; st
           />
         )}
       </td>
-      <td role="cell" className="py-4 text-right max-sm:block max-sm:pt-3 max-sm:text-left">
-        <TicketStatus status={show.status} label={statusLabel} href={show.ticketUrl} />
-      </td>
+      {statusLabel !== null && (
+        <td role="cell" className="py-4 text-right max-sm:block max-sm:pt-3 max-sm:text-left">
+          <TicketStatus status={show.status} label={statusLabel} href={show.ticketUrl} />
+        </td>
+      )}
     </tr>
   );
 }

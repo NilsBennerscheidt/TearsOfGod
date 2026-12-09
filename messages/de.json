@@ -88,6 +88,8 @@
     "title": "Live-Termine {years}",
     "dateCount": "{count, plural, one {# TERMIN} other {# TERMINE}}",
     "noUpcomingShows": "Aktuell keine Termine angekündigt.",
+    "showPast": "Vergangene Shows anzeigen ({count})",
+    "hidePast": "Vergangene Shows ausblenden",
     "metaDescription": "Alle bestätigten Live-Termine von Tears of God — Datum, Venue, Stadt und Ticketlink für jede Show. Hardcore/Metalcore aus Castrop-Rauxel."
   },
   "Media": {

@@ -34,25 +34,31 @@ export async function generateMetadata({
 
 export default async function MediaPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  const [t, nav, { photos, videos }] = await Promise.all([
+  const [t, nav, media] = await Promise.all([
     getTranslations("Media"),
     getTranslations("Nav"),
     getMedia(),
   ]);
+  const photos = media.photos.filter((photo) => !photo.hidden);
+  const videos = media.videos.filter((video) => !video.hidden);
 
   return (
     <>
       <PageHeader eyebrow={t("eyebrow")} title={t("title")} />
       <div className="gutter-x flex flex-col gap-12 py-10 md:py-14">
-        <section>
-          <h2 className="font-display mb-4 text-2xl text-gold uppercase">{t("photosHeading")}</h2>
-          <PhotoGrid photos={photos} emptyLabel={t("emptyPhotos")} />
-        </section>
+        {media.showPhotos && (
+          <section>
+            <h2 className="font-display mb-4 text-2xl text-gold uppercase">{t("photosHeading")}</h2>
+            <PhotoGrid photos={photos} emptyLabel={t("emptyPhotos")} />
+          </section>
+        )}
 
-        <section>
-          <h2 className="font-display mb-4 text-2xl text-gold uppercase">{t("videosHeading")}</h2>
-          <VideoGrid videos={videos} emptyLabel={t("emptyVideos")} />
-        </section>
+        {media.showVideos && (
+          <section>
+            <h2 className="font-display mb-4 text-2xl text-gold uppercase">{t("videosHeading")}</h2>
+            <VideoGrid videos={videos} emptyLabel={t("emptyVideos")} />
+          </section>
+        )}
 
         <section>
           <h2 className="font-display mb-4 text-2xl text-gold uppercase">{t("socialsHeading")}</h2>

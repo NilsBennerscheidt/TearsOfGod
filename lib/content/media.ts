@@ -1,14 +1,13 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { cache } from "react";
-import { mediaFileSchema } from "@/lib/schemas/media";
-import type { MediaPhoto, MediaVideo } from "@/types/content";
+import { mediaFileSchema, type MediaFile } from "@/lib/schemas/media";
 import { formatZodError } from "./format-zod-error";
 
 /** Exported for the local admin tool (app/api/admin/media/route.ts), which writes this file directly. */
 export const MEDIA_FILE = path.join(process.cwd(), "content", "media.json");
 
-async function loadMedia(): Promise<{ photos: MediaPhoto[]; videos: MediaVideo[] }> {
+async function loadMedia(): Promise<MediaFile> {
   const raw = await readFile(MEDIA_FILE, "utf8");
   const parsed = mediaFileSchema.safeParse(JSON.parse(raw));
 
@@ -25,4 +24,4 @@ async function loadMedia(): Promise<{ photos: MediaPhoto[]; videos: MediaVideo[]
  * here (edits made through the local admin tool must show up without a
  * server restart).
  */
-export const getMedia = cache(async (): Promise<{ photos: MediaPhoto[]; videos: MediaVideo[] }> => loadMedia());
+export const getMedia = cache(async (): Promise<MediaFile> => loadMedia());

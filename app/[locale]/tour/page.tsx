@@ -6,7 +6,7 @@ import { Footer } from "@/components/layout/Footer";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ShowTable } from "@/components/sections/ShowTable";
 import { TourHeader } from "@/components/sections/TourHeader";
-import { getUpcomingShows } from "@/lib/content/shows";
+import { getPastShows, getUpcomingShows } from "@/lib/content/shows";
 import { musicEventJsonLd } from "@/lib/seo/musicEvent";
 import { tourYears } from "@/lib/seo/tourYears";
 import { breadcrumbJsonLd } from "@/lib/seo/breadcrumbs";
@@ -42,16 +42,39 @@ export async function generateMetadata({
 export default async function TourPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const appLocale = parseLocale(locale);
-  const [t, nav, shows] = await Promise.all([
+  // One `now` for both lists, so a show can't land in both (or neither)
+  // if the clock ticks past its start between the two filters.
+  const now = new Date();
+  const [t, nav, shows, pastShows] = await Promise.all([
     getTranslations("Tour"),
     getTranslations("Nav"),
-    getUpcomingShows(),
+    getUpcomingShows(now),
+    getPastShows(now),
   ]);
 
   return (
     <>
       <TourHeader shows={shows} locale={locale} />
       <ShowTable shows={shows} locale={locale} />
+      {pastShows.length > 0 && (
+        // Collapsed by default: the page is for upcoming dates, the archive
+        // is opt-in. <details> gives the toggle, keyboard support and the
+        // expanded state for screen readers without any client JS.
+        <details className="group my-10 md:my-14">
+          <summary className="gutter-x block w-fit cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            <span className="text-meta inline-flex min-h-11 items-center gap-2 border border-ash px-3 font-mono tracking-widest text-gold uppercase hover:border-gold">
+              <span aria-hidden className="inline-block transition-transform group-open:rotate-90">
+                ▸
+              </span>
+              <span className="group-open:hidden">{t("showPast", { count: pastShows.length })}</span>
+              <span className="hidden group-open:inline">{t("hidePast")}</span>
+            </span>
+          </summary>
+          <div className="mt-4">
+            <ShowTable shows={pastShows} locale={locale} variant="past" />
+          </div>
+        </details>
+      )}
       <Footer variant="live" />
       {/* Built from the same getUpcomingShows() the table renders, never a second copy of the list. */}
       {shows.map((show) => (

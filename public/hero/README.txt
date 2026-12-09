@@ -5,6 +5,14 @@ Not part of the /media gallery — that one lives in public/media/videos.
   video-hero-square.mp4   720x720 centre crop, portrait phones
   video-hero-poster.jpg   first frame, shown until the video plays
 
+Current clip: "Submit" music video, only the shots that show the whole
+band, spliced at the video's own cuts (14.3 s):
+  178.25-182.10, 192.50-193.93, 198.50-201.57, 208.50-214.43
+The 3840x2160 source is
+cropped to 2.35:1 *above* centre (crop=3840:1632:0:100) so the band logo
+burned into the bottom-right corner falls outside the frame, then scaled
+to 1920x816 before the commands below.
+
 Nothing here is transcoded at build time. To replace the clip, export a
 10-20 s cut at 1920x816 and encode all three from it:
 

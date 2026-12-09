@@ -90,6 +90,17 @@ export async function getUpcomingShows(now: Date = new Date()): Promise<Show[]> 
   return shows.filter((show) => Date.parse(show.date) >= now.getTime());
 }
 
+/**
+ * Published shows that have already happened, newest first — the archive
+ * reads backwards from the most recent gig, the opposite of the upcoming
+ * list. Same publish rules as everything public: a show hidden by hand
+ * stays hidden in the archive too.
+ */
+export async function getPastShows(now: Date = new Date()): Promise<Show[]> {
+  const shows = await getPublishedShows(now);
+  return shows.filter((show) => Date.parse(show.date) < now.getTime()).reverse();
+}
+
 /** The next show to happen, or null if none are upcoming. Landing page derives its "next show" from this — never hardcode it separately. */
 export async function getNextShow(now: Date = new Date()): Promise<Show | null> {
   const upcoming = await getUpcomingShows(now);

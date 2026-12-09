@@ -62,7 +62,7 @@ export async function Hero({ release }: HeroProps) {
         <div className="max-w-md">
           <p className="text-meta font-mono tracking-widest text-gold uppercase">{t("releaseEyebrow")}</p>
           <p className="text-hero font-brutal tracking-[-0.03em] text-bone uppercase">
-            <span className="text-blood-text">Penumbra</span>.
+            <span className="text-blood-text">Submit</span>.
           </p>
           <p className="sr-only">{release.title}</p>
           <div className="mt-3 flex flex-wrap gap-3">

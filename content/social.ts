@@ -44,7 +44,7 @@ export const socials: SocialLink[] = [
 ];
 
 /** Channel used for the hero's "watch" action. */
-export const youtubeUrl = "https://youtu.be/aYQenY0PvQ0?si=wS0slG9uEEPqi9PF";
+export const youtubeUrl = "https://www.youtube.com/watch?v=tMJ1-q510XA";
 
 /**
  * Artist page — everything we've released, not one track. Used where the
@@ -52,4 +52,4 @@ export const youtubeUrl = "https://youtu.be/aYQenY0PvQ0?si=wS0slG9uEEPqi9PF";
  * button points at a specific release instead (content/releases.ts).
  */
 export const spotifyUrl =
-  "https://open.spotify.com/track/55PsAD53eMEgOesFTsjlHT?si=411a93aa495e4629";
+  "https://open.spotify.com/track/4e4I23F7PECuO9eYV90aNI";
